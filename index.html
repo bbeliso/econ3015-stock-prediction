@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a Machine Learning Model Beat Buying the S&amp;P 500? | Bronson Beliso</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6477; --line:#e3e6ec; --accent:#2f5d9e; --bg:#fbfbfc; --card:#ffffff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         color:var(--ink); background:var(--bg); line-height:1.65; font-size:17px; }
+  header { background:#16233a; color:#fff; padding:56px 20px 44px; }
+  .wrap { max-width:820px; margin:0 auto; padding:0 20px; }
+  header .wrap { padding:0 20px; }
+  header p.kicker { text-transform:uppercase; letter-spacing:.08em; font-size:13px; color:#9fb3d6; margin:0 0 10px; }
+  header h1 { font-size:34px; line-height:1.2; margin:0 0 14px; }
+  header p.sub { color:#d5deee; margin:0 0 18px; font-size:18px; }
+  header a.btn { display:inline-block; background:#fff; color:#16233a; text-decoration:none; padding:9px 16px;
+                 border-radius:6px; font-weight:600; font-size:15px; margin:4px 8px 0 0; }
+  header a.btn.ghost { background:transparent; color:#fff; border:1px solid #6f84a8; }
+  main { padding:12px 0 60px; }
+  section { margin-top:40px; }
+  h2 { font-size:24px; margin:0 0 12px; padding-bottom:8px; border-bottom:2px solid var(--line); }
+  h3 { font-size:18px; margin:24px 0 8px; }
+  a { color:var(--accent); }
+  .callout { background:#eef3fb; border-left:4px solid var(--accent); padding:14px 18px; border-radius:4px; margin:18px 0; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:18px 0; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+  .stat .num { font-size:26px; font-weight:700; }
+  .stat .lbl { color:var(--muted); font-size:14px; line-height:1.35; }
+  table { width:100%; border-collapse:collapse; background:var(--card); font-size:15px; margin:14px 0; }
+  th, td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  th { background:#f2f4f7; font-weight:600; }
+  tr.bh td { font-weight:700; }
+  .tablewrap { overflow-x:auto; }
+  figure { margin:20px 0; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  figure img { width:100%; height:auto; display:block; }
+  figcaption { color:var(--muted); font-size:14px; margin-top:8px; }
+  ul li { margin-bottom:6px; }
+  footer { border-top:1px solid var(--line); color:var(--muted); font-size:14px; padding:24px 0 40px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="kicker">ECON 3015A Final Project · Cal Poly · December 2026</p>
+    <h1>Can a Machine Learning Model Beat Just Buying the S&amp;P 500?</h1>
+    <p class="sub">Bronson Beliso: testing whether a stock prediction model that looks accurate would actually make money.</p>
+    <a class="btn" href="https://github.com/bbeliso/econ3015-stock-prediction/blob/main/Beliso_Final_Project.ipynb">View the notebook</a>
+    <a class="btn ghost" href="https://github.com/bbeliso/econ3015-stock-prediction">GitHub repo</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <h2>Overview and motivation</h2>
+  <p>It's pretty easy to build a machine learning model that looks like it can predict the stock market. The hard part is figuring out if it actually tells you anything useful about the future. I've traded my own account for a few years, and I've seen a lot of strategies that look great on a chart and then fall apart once you trade them for real. So for this project I took an existing S&amp;P 500 prediction model, figured out why it wasn't working, improved it, and then asked the question that actually matters: <strong>would following it make more money than just buying and holding the index?</strong></p>
+  <div class="callout"><strong>Short answer:</strong> No. The best version was right on 59% of its "buy" calls, compared to 54% for buying every day. But it made <strong>+89%</strong> over 13 years, while just holding the S&amp;P 500 made <strong>+330%</strong>.</div>
+</section>
+
+<section>
+  <h2>Data and method</h2>
+  <p><strong>Data:</strong> Daily S&amp;P 500 index prices (open, high, low, close, volume) from January 1990 to November 2026, about 9,300 trading days. They come from Yahoo Finance, and the course provided a fixed copy so everyone's results match.</p>
+  <p><strong>What the model predicts:</strong> For each day, will the market close higher tomorrow than today? Up or down, nothing else.</p>
+  <p><strong>The model:</strong> A <em>random forest</em>, which is a group of decision trees that each learn simple yes/no rules from past data and then vote on the answer.</p>
+  <p><strong>How it's tested:</strong> A walk-forward backtest. The model only ever learns from the past. It trains on the first ~24 years, predicts the next ~3, adds those to its training data, and repeats. That gives about 13 years of out-of-sample predictions (Oct 2013 to Nov 2026), and the model never sees any of them while training.</p>
+  <p><strong>How I scored it:</strong></p>
+  <ul>
+    <li><strong>Precision:</strong> when the model says "up," how often is it right? This has to be compared to the <em>base rate</em>: the market went up on 54.1% of test days, so a model needs to beat that to show any skill.</li>
+    <li><strong>Returns:</strong> hold the S&amp;P 500 for a day whenever the model says "up," and sit in cash otherwise. Then compare that to just buying and holding.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>What I contributed</h2>
+  <p>The project started from an instructor-provided starter notebook, which was a simplified version of a public <a href="https://github.com/dataquestio/project-walkthroughs">Dataquest walkthrough</a>. My contributions:</p>
+  <ul>
+    <li><strong>Found why the starter model failed.</strong> It used raw prices as predictors. Since the S&amp;P kept rising, 56–99.9% of test days were priced above anything the model had trained on. Decision trees can't go past the highest value they've seen, so the price predictors stopped telling the model anything.</li>
+    <li><strong>Built an extension in two steps, one change at a time.</strong>
+      <ul>
+        <li><em>Step 1:</em> swap the raw prices for ratio and trend predictors that mean the same thing in any year, like today's close compared to its 5-, 60-, and 250-day averages.</li>
+        <li><em>Step 2:</em> only buy when the model is at least 60% confident.</li>
+      </ul>
+      I kept the test days identical to the baseline so the comparison is fair.</li>
+    <li><strong>Added a money test.</strong> I compared each model's returns to buy and hold, not just its precision.</li>
+    <li><strong>Validated the results.</strong> I checked for look-ahead bias, reran everything with different random seeds, tested whether the precision could just be luck, and looked at each time period separately.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Findings</h2>
+  <div class="stats">
+    <div class="stat"><div class="num">0.592</div><div class="lbl">Best precision (Step 2), vs. 0.541 from buying every day</div></div>
+    <div class="stat"><div class="num">+89%</div><div class="lbl">Step 2 total return, Oct 2013 to Nov 2026</div></div>
+    <div class="stat"><div class="num">+330%</div><div class="lbl">Buy-and-hold total return, same period</div></div>
+    <div class="stat"><div class="num">12.5%</div><div class="lbl">Share of days Step 2 was actually in the market</div></div>
+  </div>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Model</th><th>"Up" calls</th><th>Precision</th><th>Days in market</th><th>Total return</th><th>Per year</th></tr></thead>
+    <tbody>
+      <tr><td>Baseline (raw prices)</td><td>268</td><td>0.537</td><td>8.2%</td><td>+25%</td><td>1.8%</td></tr>
+      <tr><td>Step 1: new predictors</td><td>2,239</td><td>0.545</td><td>68.2%</td><td>+306%</td><td>11.4%</td></tr>
+      <tr><td>Step 2: + 60% confidence rule</td><td>409</td><td>0.592</td><td>12.5%</td><td>+89%</td><td>5.0%</td></tr>
+      <tr class="bh"><td>Buy and hold</td><td>n/a</td><td>(0.541 base rate)</td><td>100%</td><td>+330%</td><td>11.9%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p style="color:var(--muted);font-size:14px">Test period: Oct 22, 2013 to Nov 6, 2026 (3,281 trading days). No trading costs, taxes, or interest on cash.</p>
+
+  <figure>
+    <img src="precision_vs_base.png" alt="Bar chart: precision of 0.537 for the baseline, 0.545 for Step 1, and 0.592 for Step 2, compared to a 0.541 base rate">
+    <figcaption>Figure 1. Better predictors moved the model to roughly the base rate, and the 60% rule pushed precision well above it.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="growth_of_1.png" alt="Line chart: growth of $1 from 2013 to 2026. Buy and hold reaches about $4.30, Step 1 about $4.06, Step 2 about $1.89, and the baseline about $1.25">
+    <figcaption>Figure 2. But higher precision didn't mean more money. Step 2 sat in cash most of the time and missed most of the market's gains.</figcaption>
+  </figure>
+
+  <h3>What the checks showed</h3>
+  <ul>
+    <li><strong>No look-ahead bias:</strong> rebuilding the predictors with only past data gave exactly the same values, so the model isn't secretly using tomorrow's prices.</li>
+    <li><strong>The random seed matters a lot:</strong> rerunning Step 1 with 5 different seeds gave total returns anywhere from +284% to +448%. That's both below and above buy and hold, so it's basically a tie within the noise. Step 2 stayed far below buy and hold for every seed (+17% to +151%).</li>
+    <li><strong>Mostly luck:</strong> the baseline and Step 1 weren't statistically better than the base rate. Step 2 looked significant in one run (p = 0.02), but not reliably across seeds, and I tested several versions.</li>
+    <li><strong>Not stable over time:</strong> Step 2 beat the base rate in 4 of 5 periods but dropped to 44% in the most recent one, and it got more and more cautious over time.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Conclusions and limitations</h2>
+  <p><strong>Conclusion:</strong> None of the models beat buying and holding the S&amp;P 500 in a way I'd trust. Fixing the predictors mattered far more than tuning the model. But the best the model could do was roughly match the market, and the version with the highest precision made the least money. This fits the idea that past prices alone don't hold a reliable, exploitable signal (the weak form of the efficient market hypothesis). For a regular investor, just holding the index won.</p>
+  <p><strong>The bigger lesson:</strong> a model can be "right" more often and still be worse, because the goal is money, not accuracy. Sitting in cash during a bull market has a real cost that never shows up in a precision score.</p>
+  <p><strong>Limitations:</strong></p>
+  <ul>
+    <li><strong>No trading costs or taxes.</strong> Step 1 switched in or out over 1,000 times, and even a 0.05% cost per switch would cut its ending value by about 40%.</li>
+    <li><strong>Cash is assumed to earn 0%.</strong></li>
+    <li><strong>One index and one mostly-bullish period (2013–2026),</strong> which makes buy and hold hard to beat.</li>
+    <li><strong>Results vary a lot by random seed,</strong> and I tried several versions, so the best one probably looks better than it really is.</li>
+  </ul>
+  <p><strong>What I'd try next:</strong> add realistic costs and interest on cash, average over many seeds, test on a bear market or other indexes, and add information beyond past prices, like the VIX, interest rates, or earnings.</p>
+</section>
+
+<section>
+  <h2>Sources and acknowledgments</h2>
+  <ul>
+    <li><strong>Original project:</strong> Vik Paruchuri, Dataquest, S&amp;P 500 prediction walkthrough (<code>market_prediction.ipynb</code>): <a href="https://github.com/dataquestio/project-walkthroughs">github.com/dataquestio/project-walkthroughs</a> · <a href="https://support.dataquest.io/en/articles/647-project-walkthrough-stock-prediction">walkthrough page</a>. My ratio/trend predictors and the 60% confidence rule come from this project.</li>
+    <li><strong>Starter code:</strong> the ECON 3015A Baseline Starter notebook (Cal Poly, Fall 2026) provided the data loading, target, model, and backtest functions.</li>
+    <li><strong>Data:</strong> S&amp;P 500 index (^GSPC) daily prices from Yahoo Finance via <a href="https://github.com/ranaroussi/yfinance">yfinance</a>. The course provided a fixed copy, which isn't reposted here.</li>
+    <li><strong>Tools:</strong> Python, pandas, scikit-learn, SciPy, matplotlib. I used Claude (Anthropic) for help with code and writing, as allowed by the course. The details are in the AI Use Log in the notebook.</li>
+    <li><strong>Full analysis:</strong> <a href="https://github.com/bbeliso/econ3015-stock-prediction/blob/main/Beliso_Final_Project.ipynb">Beliso_Final_Project.ipynb</a>. It includes all code, validation checks, a Documentation Log, and an AI Use Log.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Bronson Beliso · B.S. Economics, Cal Poly San Luis Obispo · <a href="https://www.linkedin.com/in/bronson-beliso">LinkedIn</a></div>
+</footer>
+
+</body>
+</html>
