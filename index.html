@@ -85,7 +85,7 @@
         <li><em>Step 2:</em> only buy when the model is at least 60% confident.</li>
       </ul>
       I kept the test days identical to the baseline so the comparison is fair.</li>
-    <li><strong>Added a money test.</strong> I compared each model's returns to buy and hold, not just its precision.</li>
+    <li><strong>Added a money test.</strong> I compared each model's returns to buy and hold, before and after trading costs, not just its precision.</li>
     <li><strong>Validated the results.</strong> I checked for look-ahead bias, reran everything with different random seeds, tested whether the precision could just be luck, and looked at each time period separately.</li>
   </ul>
 </section>
@@ -111,6 +111,8 @@
   </table>
   </div>
   <p style="color:var(--muted);font-size:14px">Test period: Oct 22, 2013 to Nov 6, 2026 (3,281 trading days). No trading costs, taxes, or interest on cash.</p>
+  <p><strong>Predicting vs. making money:</strong> Steps 1 and 2 both beat the base rate on prediction, but <em>neither</em> beat buy and hold on returns. These are two different benchmarks, and the model that did best on one did worst on the other.</p>
+  <p><strong>After trading costs:</strong> Step 1 traded 1,023 times. At a cost of just 0.05% per trade, its return drops from +306% to <strong>+144%</strong>, and Step 2 falls to +41%. Buy and hold trades once, so it stays at +330%.</p>
 
   <figure>
     <img src="precision_vs_base.png" alt="Bar chart: precision of 0.537 for the baseline, 0.545 for Step 1, and 0.592 for Step 2, compared to a 0.541 base rate">
@@ -137,12 +139,12 @@
   <p><strong>The bigger lesson:</strong> a model can be "right" more often and still be worse, because the goal is money, not accuracy. Sitting in cash during a bull market has a real cost that never shows up in a precision score.</p>
   <p><strong>Limitations:</strong></p>
   <ul>
-    <li><strong>No trading costs or taxes.</strong> Step 1 switched in or out over 1,000 times, and even a 0.05% cost per switch would cut its ending value by about 40%.</li>
+    <li><strong>Taxes are ignored, and trading costs are assumptions.</strong> The main results assume free trading. Costs are tested separately in the Findings section.</li>
     <li><strong>Cash is assumed to earn 0%.</strong></li>
     <li><strong>One index and one mostly-bullish period (2013–2026),</strong> which makes buy and hold hard to beat.</li>
     <li><strong>Results vary a lot by random seed,</strong> and I tried several versions, so the best one probably looks better than it really is.</li>
   </ul>
-  <p><strong>What I'd try next:</strong> add realistic costs and interest on cash, average over many seeds, test on a bear market or other indexes, and add information beyond past prices, like the VIX, interest rates, or earnings.</p>
+  <p><strong>What I'd try next:</strong> add interest on cash and taxes, average over many seeds, test on a bear market or other indexes, and add information beyond past prices, like the VIX, interest rates, or earnings.</p>
 </section>
 
 <section>
